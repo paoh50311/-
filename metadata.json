@@ -1,0 +1,6 @@
+{
+  "name": "ဆော့ဝဲစာအုပ်",
+  "description": "မြန်မာနှင့် ပအိုဝ်ႏ ၂ ဘာသာဖြင့် APK တည်ဆောက်နည်း၊ Code ရေးနည်းနှင့် API Key ထည့်နည်း စုံလင်စွာ ပါဝင်သော ဆော့ဝဲလေ့လာရေး စာအုပ်အက်ပ်",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
