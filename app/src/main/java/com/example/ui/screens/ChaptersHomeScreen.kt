@@ -269,8 +269,8 @@ fun ChaptersHomeScreen(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                                 labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         )
@@ -286,8 +286,8 @@ fun ChaptersHomeScreen(
                             onClick = { onCategorySelect(if (selected) null else category) },
                             label = { Text(label) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                                 labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         )
@@ -373,8 +373,8 @@ private fun HeroBookBanner(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color.Black.copy(alpha = 0.28f),
-                                    Color.Black.copy(alpha = 0.94f)
+                                    Color(0xFF232422).copy(alpha = 0.25f),
+                                    Color(0xFF232422).copy(alpha = 0.92f)
                                 )
                             )
                         )

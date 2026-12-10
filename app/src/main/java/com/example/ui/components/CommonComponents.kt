@@ -92,8 +92,8 @@ fun LanguageToggleBar(
         ) {
             LanguageMode.entries.forEach { mode ->
                 val selected = mode == selectedMode
-                val bgColor = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-                val textColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                val bgColor = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
+                val textColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -494,7 +494,7 @@ fun CodeTerminalBlock(
 
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = if (copied) Color(0xFF14532D) else Color(0xFF0E2115),
+                color = if (copied) MaterialTheme.colorScheme.primary else Color(0xFF333432),
                 border = BorderStroke(1.dp, CodeTerminalBorder),
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
@@ -512,7 +512,7 @@ fun CodeTerminalBlock(
                     Icon(
                         imageVector = if (copied) Icons.Filled.Check else AppIcons.ContentCopy,
                         contentDescription = "Copy code",
-                        tint = Color(0xFF7BFF9F),
+                        tint = Color.White,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
@@ -522,7 +522,7 @@ fun CodeTerminalBlock(
                             if (languageMode == LanguageMode.PAO) BookUiStrings.copyCode.pao else BookUiStrings.copyCode.myanmar
                         },
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF7BFF9F)
+                        color = Color.White
                     )
                 }
             }
