@@ -59,7 +59,20 @@ fun AppMenuDrawerSheet(
     val context = LocalContext.current
     val scrollState = rememberScrollState()
 
+    val itemColors = NavigationDrawerItemDefaults.colors(
+        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedBadgeColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        unselectedContainerColor = Color.Transparent,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+        unselectedBadgeColor = MaterialTheme.colorScheme.primary
+    )
+
     ModalDrawerSheet(
+        drawerContainerColor = MaterialTheme.colorScheme.background,
+        drawerContentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
             .width(310.dp)
             .testTag("app_menu_drawer")
@@ -75,8 +88,8 @@ fun AppMenuDrawerSheet(
                     .background(
                         Brush.linearGradient(
                             colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                                MaterialTheme.colorScheme.surface,
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)
                             )
                         )
                     )
@@ -89,7 +102,7 @@ fun AppMenuDrawerSheet(
                         else -> BookUiStrings.appTitle.myanmar
                     },
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
@@ -98,17 +111,17 @@ fun AppMenuDrawerSheet(
                         else -> BookUiStrings.appSubtitle.myanmar
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = Color.White.copy(alpha = 0.18f)
+                    color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
                     Text(
                         text = "v${BuildConfig.VERSION_NAME} • ${BookUiStrings.developerName}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -126,6 +139,7 @@ fun AppMenuDrawerSheet(
                     onCloseDrawer()
                 },
                 icon = { Icon(AppIcons.AutoStoriesFilled, contentDescription = null) },
+                colors = itemColors,
                 modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
             )
 
@@ -139,6 +153,7 @@ fun AppMenuDrawerSheet(
                     onCloseDrawer()
                 },
                 icon = { Icon(AppIcons.Code, contentDescription = null) },
+                colors = itemColors,
                 modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
             )
 
@@ -157,6 +172,7 @@ fun AppMenuDrawerSheet(
                     onCloseDrawer()
                 },
                 icon = { Icon(AppIcons.BookmarkFilled, contentDescription = null) },
+                colors = itemColors,
                 modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
             )
 
@@ -170,6 +186,7 @@ fun AppMenuDrawerSheet(
                     onCloseDrawer()
                 },
                 icon = { Icon(AppIcons.QuizFilled, contentDescription = null) },
+                colors = itemColors,
                 modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
             )
 
@@ -263,6 +280,7 @@ fun AppMenuDrawerSheet(
                     )
                 },
                 icon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                colors = itemColors,
                 modifier = Modifier
                     .padding(NavigationDrawerItemDefaults.ItemPadding)
                     .testTag("drawer_share_button")
@@ -278,6 +296,7 @@ fun AppMenuDrawerSheet(
                     onOpenAbout()
                 },
                 icon = { Icon(Icons.Filled.Info, contentDescription = null) },
+                colors = itemColors,
                 modifier = Modifier
                     .padding(NavigationDrawerItemDefaults.ItemPadding)
                     .testTag("drawer_about_button")
@@ -296,6 +315,7 @@ fun AppMenuDrawerSheet(
                     onOpenUpdate()
                 },
                 icon = { Icon(AppIcons.SystemUpdate, contentDescription = null) },
+                colors = itemColors,
                 modifier = Modifier
                     .padding(NavigationDrawerItemDefaults.ItemPadding)
                     .testTag("drawer_update_button")
@@ -323,6 +343,7 @@ fun AppMenuDrawerSheet(
                     }
                 },
                 icon = { Icon(Icons.Filled.Email, contentDescription = null) },
+                colors = itemColors,
                 modifier = Modifier
                     .padding(NavigationDrawerItemDefaults.ItemPadding)
                     .testTag("drawer_email_contact")
@@ -342,6 +363,7 @@ fun AppMenuDrawerSheet(
                     }
                 },
                 icon = { Icon(AppIcons.Public, contentDescription = null) },
+                colors = itemColors,
                 modifier = Modifier
                     .padding(NavigationDrawerItemDefaults.ItemPadding)
                     .testTag("drawer_facebook_contact")

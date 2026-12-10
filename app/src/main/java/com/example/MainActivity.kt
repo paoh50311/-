@@ -1,10 +1,11 @@
 package com.example
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -18,8 +19,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
@@ -46,7 +49,6 @@ import com.example.data.BookPreferencesRepository
 import com.example.data.BookUiStrings
 import com.example.model.BilingualText
 import com.example.model.LanguageMode
-import com.example.model.ThemeMode
 import com.example.ui.BookViewModel
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppMenuDrawerSheet
@@ -76,7 +78,10 @@ private data class TopNavTab(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(AndroidColor.BLACK),
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.BLACK)
+        )
 
         setContent {
             val prefsRepository = remember { BookPreferencesRepository(applicationContext) }
@@ -84,13 +89,8 @@ class MainActivity : ComponentActivity() {
                 factory = BookViewModel.provideFactory(prefsRepository)
             )
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            val isDarkTheme = when (uiState.prefs.themeMode) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
 
-            CodeBookTheme(darkTheme = isDarkTheme) {
+            CodeBookTheme(darkTheme = true) {
                 SoftwareBookApp(
                     viewModel = viewModel,
                     uiState = uiState
@@ -166,6 +166,7 @@ private fun SoftwareBookApp(
 
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
+                containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets.safeDrawing,
             bottomBar = {
                 if (showChrome && !useNavRail) {
@@ -189,6 +190,13 @@ private fun SoftwareBookApp(
                                     )
                                 },
                                 label = { Text(text = title, maxLines = 1) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.onBackground,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
                                 modifier = Modifier.testTag("nav_${tab.route}")
                             )
                         }
@@ -222,6 +230,13 @@ private fun SoftwareBookApp(
                                     )
                                 },
                                 label = { Text(text = title, maxLines = 1) },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.onBackground,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
                                 modifier = Modifier.testTag("rail_${tab.route}")
                             )
                         }

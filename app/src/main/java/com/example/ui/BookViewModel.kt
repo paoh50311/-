@@ -39,8 +39,8 @@ data class BookUiState(
     val bookmarkedChapters: List<Chapter>
         get() = chapters.filter { it.id in prefs.bookmarkedIds }
 
-    val lastReadChapter: Chapter
-        get() = chapters.find { it.id == prefs.lastReadChapterId } ?: chapters.first()
+    val lastReadChapter: Chapter?
+        get() = chapters.find { it.id == prefs.lastReadChapterId } ?: chapters.firstOrNull()
 
     val completionProgress: Float
         get() = if (chapters.isEmpty()) 0f else prefs.completedIds.size.toFloat() / chapters.size.toFloat()

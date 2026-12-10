@@ -39,6 +39,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -134,7 +135,9 @@ fun ChaptersHomeScreen(
             item(span = { GridItemSpan(columns) }) {
                 HeroBookBanner(
                     uiState = uiState,
-                    onContinueClick = { onChapterClick(uiState.lastReadChapter.id) }
+                    onContinueClick = {
+                        uiState.lastReadChapter?.let { onChapterClick(it.id) }
+                    }
                 )
             }
 
@@ -206,6 +209,19 @@ fun ChaptersHomeScreen(
                         .testTag("search_chapters_input"),
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        cursorColor = MaterialTheme.colorScheme.primary
+                    ),
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Filled.Search,
@@ -253,8 +269,9 @@ fun ChaptersHomeScreen(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         )
                     }
@@ -269,8 +286,9 @@ fun ChaptersHomeScreen(
                             onClick = { onCategorySelect(if (selected) null else category) },
                             label = { Text(label) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         )
                     }
@@ -355,8 +373,8 @@ private fun HeroBookBanner(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color.Black.copy(alpha = 0.15f),
-                                    Color(0xFF062C36).copy(alpha = 0.90f)
+                                    Color.Black.copy(alpha = 0.28f),
+                                    Color.Black.copy(alpha = 0.94f)
                                 )
                             )
                         )
@@ -373,7 +391,7 @@ private fun HeroBookBanner(
                             else -> BookUiStrings.heroTitle.myanmar
                         },
                         style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -383,7 +401,7 @@ private fun HeroBookBanner(
                             LanguageMode.BILINGUAL -> "${BookUiStrings.heroSubtitle.myanmar}\n${BookUiStrings.heroSubtitle.pao}"
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.9f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 3
                     )
                 }
@@ -434,9 +452,13 @@ private fun HeroBookBanner(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "${resumeChapter.number}. ${
-                                if (langMode == LanguageMode.PAO) resumeChapter.title.pao else resumeChapter.title.myanmar
-                            }",
+                            text = if (resumeChapter != null) {
+                                "${resumeChapter.number}. ${
+                                    if (langMode == LanguageMode.PAO) resumeChapter.title.pao else resumeChapter.title.myanmar
+                                }"
+                            } else {
+                                ""
+                            },
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1

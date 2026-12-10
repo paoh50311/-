@@ -25,7 +25,7 @@ private val Context.bookDataStore: DataStore<Preferences> by preferencesDataStor
 data class UserBookPreferences(
     val languageMode: LanguageMode = LanguageMode.BILINGUAL,
     val fontScale: Float = 1.0f,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     val bookmarkedIds: Set<String> = emptySet(),
     val completedIds: Set<String> = emptySet(),
     val checklistIds: Set<String> = emptySet(),
@@ -57,7 +57,7 @@ class BookPreferencesRepository(private val context: Context) {
 
             val theme = prefs[Keys.THEME_MODE]?.let { stored ->
                 runCatching { ThemeMode.valueOf(stored) }.getOrNull()
-            } ?: ThemeMode.SYSTEM
+            } ?: ThemeMode.DARK
 
             UserBookPreferences(
                 languageMode = mode,

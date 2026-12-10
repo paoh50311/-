@@ -87,7 +87,8 @@ fun QuizAndSettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 760.dp)
-                .align(Alignment.TopCenter),
+                .align(Alignment.TopCenter)
+                .testTag("quiz_settings_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -207,9 +208,10 @@ fun QuizAndSettingsScreen(
                                             )
                                         },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
+                                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     )
                                 }
@@ -374,6 +376,7 @@ fun QuizAndSettingsScreen(
                                             LanguageMode.BILINGUAL -> "${optText.myanmar}\n${optText.pao}"
                                         },
                                         style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.weight(1f)
                                     )
                                     if (answered && isCorrect) {

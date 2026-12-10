@@ -92,8 +92,8 @@ fun LanguageToggleBar(
         ) {
             LanguageMode.entries.forEach { mode ->
                 val selected = mode == selectedMode
-                val bgColor = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
-                val textColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                val bgColor = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                val textColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -281,6 +281,7 @@ fun ChapterListItemCard(
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f), MaterialTheme.shapes.medium)
             .testTag("chapter_card_${chapter.id}"),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.elevatedCardColors(
@@ -493,7 +494,8 @@ fun CodeTerminalBlock(
 
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = if (copied) Color(0xFF238636) else Color(0xFF21262D),
+                color = if (copied) Color(0xFF14532D) else Color(0xFF0E2115),
+                border = BorderStroke(1.dp, CodeTerminalBorder),
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .clickable {
@@ -510,7 +512,7 @@ fun CodeTerminalBlock(
                     Icon(
                         imageVector = if (copied) Icons.Filled.Check else AppIcons.ContentCopy,
                         contentDescription = "Copy code",
-                        tint = Color.White,
+                        tint = Color(0xFF7BFF9F),
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
@@ -520,7 +522,7 @@ fun CodeTerminalBlock(
                             if (languageMode == LanguageMode.PAO) BookUiStrings.copyCode.pao else BookUiStrings.copyCode.myanmar
                         },
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White
+                        color = Color(0xFF7BFF9F)
                     )
                 }
             }

@@ -275,6 +275,9 @@ fun AppUpdateDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onBackground,
+        textContentColor = MaterialTheme.colorScheme.onSurface,
         icon = {
             Icon(
                 imageVector = AppIcons.SystemUpdate,
@@ -444,6 +447,9 @@ fun DeveloperAboutDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onBackground,
+        textContentColor = MaterialTheme.colorScheme.onSurface,
         title = {
             Text(
                 text = if (languageMode == LanguageMode.PAO) BookUiStrings.aboutTitle.pao else BookUiStrings.aboutTitle.myanmar,

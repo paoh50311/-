@@ -2,12 +2,14 @@ package com.example
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.BookContentRepository
 import org.junit.Assert.assertEquals
@@ -97,7 +99,9 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("theme_chip_light").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("settings_update_button").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("quiz_settings_list")
+            .performScrollToNode(hasTestTag("settings_update_button"))
+        composeTestRule.onNodeWithTag("settings_update_button").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("update_open_playstore_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("update_dialog_close_button").performClick()
@@ -144,7 +148,9 @@ class ExampleRobolectricTest {
 
         composeTestRule.onNodeWithTag("nav_quiz").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("quiz_q1_opt_1").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("quiz_settings_list")
+            .performScrollToNode(hasTestTag("quiz_q1_opt_1"))
+        composeTestRule.onNodeWithTag("quiz_q1_opt_1").performClick()
         composeTestRule.waitForIdle()
     }
 

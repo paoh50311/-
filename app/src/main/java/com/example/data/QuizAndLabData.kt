@@ -7,14 +7,7 @@ import com.example.model.ChecklistItem
 import com.example.model.CommandReference
 import com.example.model.QuizQuestion
 
-object BookContentRepository {
-    val allChapters: List<Chapter> =
-        CodingChaptersData.chapters +
-            ApkChaptersData.chapters +
-            ApiKeyChaptersData.chapters +
-            RecipeChaptersData.chapters
-
-    fun getChapterById(id: String): Chapter? = allChapters.find { it.id == id }
+object QuizAndLabData {
 
     val apkChecklist: List<ChecklistItem> = listOf(
         ChecklistItem(
