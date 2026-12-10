@@ -237,12 +237,12 @@ fun DeveloperAboutCard(
                         sharePlainText(
                             context = context,
                             subject = BookUiStrings.appTitle.forMode(languageMode),
-                            body = BookUiStrings.shareAppMessage(languageMode, shareApkUrl)
+                            body = BookUiStrings.shareApkOnlyMessage(languageMode, shareApkUrl)
                         )
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .testTag("about_share_app_button")
+                        .testTag("about_share_apk_button")
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Share,
@@ -252,9 +252,9 @@ fun DeveloperAboutCard(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (languageMode == LanguageMode.PAO) {
-                            BookUiStrings.shareAppLabel.pao
+                            BookUiStrings.shareApkLabel.pao
                         } else {
-                            BookUiStrings.shareAppLabel.myanmar
+                            BookUiStrings.shareApkLabel.myanmar
                         },
                         maxLines = 1
                     )
@@ -286,6 +286,34 @@ fun DeveloperAboutCard(
                         maxLines = 1
                     )
                 }
+            }
+
+            OutlinedButton(
+                onClick = {
+                    sharePlainText(
+                        context = context,
+                        subject = BookUiStrings.developerName,
+                        body = BookUiStrings.shareFacebookOnlyMessage(languageMode)
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("about_share_facebook_button")
+            ) {
+                Icon(
+                    imageVector = AppIcons.Public,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = if (languageMode == LanguageMode.PAO) {
+                        BookUiStrings.shareFacebookLabel.pao
+                    } else {
+                        BookUiStrings.shareFacebookLabel.myanmar
+                    },
+                    maxLines = 1
+                )
             }
         }
     }

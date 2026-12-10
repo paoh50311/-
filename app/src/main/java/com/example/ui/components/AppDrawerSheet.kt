@@ -235,7 +235,7 @@ fun AppMenuDrawerSheet(
 
             NavigationDrawerItem(
                 label = {
-                    Text(if (languageMode == LanguageMode.PAO) BookUiStrings.shareAppLabel.pao else BookUiStrings.shareAppLabel.myanmar)
+                    Text(if (languageMode == LanguageMode.PAO) BookUiStrings.shareApkLabel.pao else BookUiStrings.shareApkLabel.myanmar)
                 },
                 selected = false,
                 onClick = {
@@ -243,13 +243,33 @@ fun AppMenuDrawerSheet(
                     sharePlainText(
                         context = context,
                         subject = BookUiStrings.appTitle.forMode(languageMode),
-                        body = BookUiStrings.shareAppMessage(
+                        body = BookUiStrings.shareApkOnlyMessage(
                             languageMode,
                             availableUpdateApkUrl ?: BookUiStrings.apkDirectDownloadUrl
                         )
                     )
                 },
                 icon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                colors = itemColors,
+                modifier = Modifier
+                    .padding(NavigationDrawerItemDefaults.ItemPadding)
+                    .testTag("drawer_share_apk_button")
+            )
+
+            NavigationDrawerItem(
+                label = {
+                    Text(if (languageMode == LanguageMode.PAO) BookUiStrings.shareFacebookLabel.pao else BookUiStrings.shareFacebookLabel.myanmar)
+                },
+                selected = false,
+                onClick = {
+                    onCloseDrawer()
+                    sharePlainText(
+                        context = context,
+                        subject = BookUiStrings.developerName,
+                        body = BookUiStrings.shareFacebookOnlyMessage(languageMode)
+                    )
+                },
+                icon = { Icon(AppIcons.Public, contentDescription = null) },
                 colors = itemColors,
                 modifier = Modifier
                     .padding(NavigationDrawerItemDefaults.ItemPadding)

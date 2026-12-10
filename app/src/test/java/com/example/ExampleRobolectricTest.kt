@@ -78,6 +78,7 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("developer_about_card").assertIsDisplayed()
         composeTestRule.onNodeWithTag("contact_apk_link_row").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("about_share_apk_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("about_dialog_close_button").performClick()
         composeTestRule.waitForIdle()
 
@@ -272,12 +273,16 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `share app message includes apk download and releases links`() {
+    fun `share apk and facebook messages are cleanly separated`() {
         LanguageMode.entries.forEach { mode ->
-            val msg = BookUiStrings.shareAppMessage(mode)
-            assertTrue(msg.contains(BookUiStrings.apkDirectDownloadUrl))
-            assertTrue(msg.contains(BookUiStrings.apkReleasesUrl))
-            assertTrue(msg.contains(BookUiStrings.contactFacebookUrl))
+            val apkMsg = BookUiStrings.shareApkOnlyMessage(mode)
+            assertTrue(apkMsg.contains(BookUiStrings.apkDirectDownloadUrl))
+            assertTrue(apkMsg.contains(BookUiStrings.apkReleasesUrl))
+            assertFalse(apkMsg.contains(BookUiStrings.contactFacebookUrl))
+
+            val fbMsg = BookUiStrings.shareFacebookOnlyMessage(mode)
+            assertTrue(fbMsg.contains(BookUiStrings.contactFacebookUrl))
+            assertFalse(fbMsg.contains(BookUiStrings.apkDirectDownloadUrl))
         }
     }
 }

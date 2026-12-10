@@ -135,6 +135,8 @@ object BookUiStrings {
         Difficulty.ADVANCED -> BilingualText("အဆင့်မြင့်", "အရန်းထို")
     }
 
+    val shareApkLabel = BilingualText("APK မျှဝေရန်", "ဖြန့်ဝေႏ APK")
+    val shareFacebookLabel = BilingualText("Facebook မျှဝေရန်", "ဖြန့်ဝေႏ Facebook")
     val shareAppLabel = BilingualText("ဆော့ဝဲမျှဝေရန်", "ဖြန့်ဝေႏဆော့ဝဲ")
     val shareChapterLabel = BilingualText("အခန်းမျှဝေရန်", "ဖြန့်ဝေႏအခန်ꩻ")
 
@@ -187,33 +189,44 @@ object BookUiStrings {
         "https://github.com/paoh50311/-/releases/latest/download/SoftwareBook-android.apk"
     val openApkLinkLabel = BilingualText("APK ဒေါင်းလုဒ်လင့်", "လင့်ဒေါင်းလုဒ် APK")
 
-    fun shareAppMessage(
+    fun shareApkOnlyMessage(
         mode: LanguageMode,
         downloadUrl: String = apkDirectDownloadUrl
     ): String = when (mode) {
         LanguageMode.PAO ->
             "${appTitle.pao} — ${appSubtitle.pao}\n\n" +
                 "Download APK: $downloadUrl\n" +
-                "GitHub Releases: $apkReleasesUrl\n\n" +
-                "${developerRole.pao}: $developerName\n" +
-                "Email: $contactEmail\n" +
-                "Facebook: $contactFacebookUrl"
+                "GitHub Releases: $apkReleasesUrl"
         LanguageMode.MYANMAR ->
             "${appTitle.myanmar} — ${appSubtitle.myanmar}\n\n" +
                 "APK ဒေါင်းလုဒ်လင့်: $downloadUrl\n" +
-                "GitHub Releases: $apkReleasesUrl\n\n" +
-                "${developerRole.myanmar}: $developerName\n" +
-                "Email: $contactEmail\n" +
-                "Facebook: $contactFacebookUrl"
+                "GitHub Releases: $apkReleasesUrl"
         LanguageMode.BILINGUAL ->
             "${appTitle.myanmar} (${appTitle.pao})\n" +
                 "${appSubtitle.myanmar}\n${appSubtitle.pao}\n\n" +
                 "Download APK: $downloadUrl\n" +
-                "GitHub Releases: $apkReleasesUrl\n\n" +
-                "$developerName\n" +
-                "Email: $contactEmail\n" +
-                "Facebook: $contactFacebookUrl"
+                "GitHub Releases: $apkReleasesUrl"
     }
+
+    fun shareFacebookOnlyMessage(mode: LanguageMode): String = when (mode) {
+        LanguageMode.PAO ->
+            "${developerRole.pao}: $developerName\n" +
+                "Facebook: $contactFacebookUrl\n" +
+                "Email: $contactEmail"
+        LanguageMode.MYANMAR ->
+            "${developerRole.myanmar}: $developerName\n" +
+                "Facebook: $contactFacebookUrl\n" +
+                "Email: $contactEmail"
+        LanguageMode.BILINGUAL ->
+            "$developerName\n" +
+                "Facebook: $contactFacebookUrl\n" +
+                "Email: $contactEmail"
+    }
+
+    fun shareAppMessage(
+        mode: LanguageMode,
+        downloadUrl: String = apkDirectDownloadUrl
+    ): String = shareApkOnlyMessage(mode, downloadUrl)
 
     fun modeDisplayName(mode: LanguageMode): String = when (mode) {
         LanguageMode.MYANMAR -> langMyanmar
