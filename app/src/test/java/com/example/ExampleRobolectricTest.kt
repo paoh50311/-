@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -11,8 +12,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.AppUpdateChecker
 import com.example.data.BookContentRepository
+import com.example.data.BookPreferencesRepository
+import com.example.data.UpdateCheckResult
+import com.example.model.ThemeMode
+import com.example.ui.BookViewModel
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -92,18 +100,24 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("lab_tab_3").performClick()
         composeTestRule.waitForIdle()
 
-        // Navigate to Quiz & Settings and open Update dialog
+        // Navigate to Quiz & Settings, verify Dark/Light/System theme changes actually render, and open Update dialog
         composeTestRule.onNodeWithTag("nav_quiz").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("theme_chip_dark").performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("theme_chip_dark").assertIsSelected()
+        composeTestRule.onNodeWithTag("theme_surface_dark").assertExists()
+
         composeTestRule.onNodeWithTag("theme_chip_light").performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("theme_chip_light").assertIsSelected()
+        composeTestRule.onNodeWithTag("theme_surface_light").assertExists()
+
         composeTestRule.onNodeWithTag("quiz_settings_list")
             .performScrollToNode(hasTestTag("settings_update_button"))
         composeTestRule.onNodeWithTag("settings_update_button").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("update_open_playstore_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("update_open_releases_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("update_dialog_close_button").performClick()
         composeTestRule.waitForIdle()
 
@@ -133,14 +147,24 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `drawer theme toggle and quiz answer selection work cleanly`() {
+    fun `drawer theme toggle switches light dark and system cleanly`() {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("home_menu_button").performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("drawer_theme_light").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("drawer_theme_light").assertIsSelected()
+        composeTestRule.onNodeWithTag("theme_surface_light").assertExists()
+
         composeTestRule.onNodeWithTag("drawer_theme_dark").performScrollTo().performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("drawer_theme_dark").assertIsSelected()
+        composeTestRule.onNodeWithTag("theme_surface_dark").assertExists()
+
         composeTestRule.onNodeWithTag("drawer_theme_system").performScrollTo().performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("drawer_theme_system").assertIsSelected()
+
         composeTestRule.onNodeWithTag("drawer_update_button").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("update_dialog_close_button").performClick()
@@ -163,5 +187,84 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("rail_quiz").performClick()
         composeTestRule.waitForIdle()
+    }
+
+    @Test
+    fun `app update checker parses github release and compares versions`() {
+        assertTrue(AppUpdateChecker.isNewerVersion("v1.0.2", "1.0.1"))
+        assertTrue(AppUpdateChecker.isNewerVersion("v2.0", "1.9"))
+        assertFalse(AppUpdateChecker.isNewerVersion("v1.0.1", "1.0.1"))
+        assertFalse(AppUpdateChecker.isNewerVersion("v0.9", "1.0.1"))
+
+        val sampleJson = """
+            {
+              "tag_name": "v1.2.0",
+              "html_url": "https://github.com/paoh50311/-/releases/tag/v1.2.0",
+              "body": "Bug fixes and dark theme",
+              "assets": [
+                {
+                  "name": "SoftwareBook-android.apk",
+                  "browser_download_url": "https://github.com/paoh50311/-/releases/download/v1.2.0/SoftwareBook-android.apk"
+                }
+              ]
+            }
+        """.trimIndent()
+        val parsed = AppUpdateChecker.parseLatestReleaseJson(sampleJson, "1.0.1")
+        assertTrue(parsed is UpdateCheckResult.UpdateAvailable)
+        val avail = parsed as UpdateCheckResult.UpdateAvailable
+        assertEquals("1.2.0", avail.latestVersion)
+        assertEquals(
+            "https://github.com/paoh50311/-/releases/download/v1.2.0/SoftwareBook-android.apk",
+            avail.apkDownloadUrl
+        )
+
+        val arrayParsed = AppUpdateChecker.parseReleasesArrayJson("[$sampleJson]", "1.0.1")
+        assertTrue(arrayParsed is UpdateCheckResult.UpdateAvailable)
+    }
+
+    @Test
+    fun `viewmodel runs automatic startup update check and instant theme change`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val repo = BookPreferencesRepository(context)
+        val vm = BookViewModel(
+            prefsRepository = repo,
+            updateChecker = {
+                UpdateCheckResult.UpdateAvailable(
+                    latestVersion = "2.0.0",
+                    releaseNotes = "Auto update support",
+                    apkDownloadUrl = "https://github.com/paoh50311/-/releases/download/v2.0.0/SoftwareBook-android.apk",
+                    releasePageUrl = "https://github.com/paoh50311/-/releases/tag/v2.0.0"
+                )
+            },
+            autoCheckOnInit = true
+        )
+
+        val collectJob = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined).launch {
+            vm.uiState.collect {}
+        }
+
+        val deadline = System.currentTimeMillis() + 3_000
+        while (vm.uiState.value.availableUpdate?.latestVersion != "2.0.0" && System.currentTimeMillis() < deadline) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(25)
+        }
+        assertEquals("2.0.0", vm.uiState.value.availableUpdate?.latestVersion)
+
+        vm.setThemeMode(ThemeMode.LIGHT)
+        val themeDeadline = System.currentTimeMillis() + 3_000
+        while (vm.uiState.value.prefs.themeMode != ThemeMode.LIGHT && System.currentTimeMillis() < themeDeadline) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(25)
+        }
+        assertEquals(ThemeMode.LIGHT, vm.uiState.value.prefs.themeMode)
+
+        vm.dismissUpdateBanner()
+        val dismissDeadline = System.currentTimeMillis() + 3_000
+        while (!vm.uiState.value.isUpdateBannerDismissed && System.currentTimeMillis() < dismissDeadline) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(25)
+        }
+        assertTrue(vm.uiState.value.isUpdateBannerDismissed)
+        collectJob.cancel()
     }
 }

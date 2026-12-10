@@ -145,11 +145,35 @@ object BookUiStrings {
 
     val updateButtonLabel = BilingualText("Update စစ်ဆေးရန်", "စဲစ်ဆေꩻ Update")
     val updateDialogTitle = BilingualText("App Update စစ်ဆေးမှု", "စဲစ်ဆေꩻ App Update")
-    val updateReleaseNotes = BilingualText(
-        myanmar = "မြန်မာ-ပအိုဝ်ႏ ၂ ဘာသာ ဆော့ဝဲစာအုပ်၊ API Key လမ်းညွှန်အဆင့်ဆင့်၊ Share နှင့် Theme စနစ်များ ပါဝင်ပြီးဖြစ်ပါသည်။ Update အသစ်များကို Play Store သို့မဟုတ် ဆော့ဝဲရေးသားသူ၏ Facebook စာမျက်နှာတွင် စစ်ဆေးနိုင်ပါသည်။",
-        pao = "ပါဝင်ႏထွူ မန်း-ပအိုဝ်ႏ ၂ ဘာႏသာႏ ဆော့ဝဲလိတ်အုပ်၊ API Key တဖူꩻစဲဉ်ႏအရန်းရန်း၊ Share တောမ်ႏ Theme စနစ်ဖုံႏသွူ။ စဲစ်ဆေꩻနွောင်ꩻ Update တသာကို Play Store မွေးတဝ်းလဲ့ ဆော့ဝဲတဲမ်းသား Facebook ကိုသွူ။"
+    val updateCheckingLabel = BilingualText(
+        myanmar = "GitHub Releases မှ ဗားရှင်းအသစ် ရှာဖွေနေပါသည်...",
+        pao = "အဝ်ႏထုမ်ႏစဲစ်ဆေꩻ ဗားသျင်းတသာကို GitHub Releases..."
     )
-    val openPlayStoreLabel = BilingualText("Play Store တွင်စစ်ရန်", "စဲစ်ကို Play Store")
+    val updateUpToDateLabel = BilingualText(
+        myanmar = "နောက်ဆုံးထွက် ဗားရှင်း ဖြစ်နေပါပြီ။",
+        pao = "ထွာလဲဉ်း ဗားသျင်းတသာသွတ်ꩻသွူ။"
+    )
+    val updateAvailableLabel = BilingualText(
+        myanmar = "ဗားရှင်းအသစ် ထွက်ရှိနေပါပြီ — အဟောင်းကို ဖျက်စရာမလိုဘဲ ဒေါင်းလုဒ်ဆွဲ၍ တိုက်ရိုက် Install (Update) တင်နိုင်ပါသည်။",
+        pao = "ဗားသျင်းတသာ ထန်ႏလွဉ်လဲဉ်း — တလိုႏတဝ်းယားအလီꩻ၊ ဒေါင်းလုဒ်ထွူ Install (Update) တိုက်ရိုက်နွောင်ꩻဒျာႏသွူ။"
+    )
+    val autoUpdateBannerTitle = BilingualText(
+        myanmar = "ဗားရှင်းအသစ် ထွက်ရှိနေပါပြီ",
+        pao = "ဗားသျင်းတသာ ထန်ႏလွဉ်လဲဉ်း"
+    )
+    val updateInPlaceHint = BilingualText(
+        myanmar = "အဟောင်းဖျက်စရာမလိုဘဲ Bookmark များမပျက် တိုက်ရိုက် Update တင်နိုင်သည်",
+        pao = "တလိုႏတဝ်းယားအလီꩻ — Bookmark ဖုံႏတကုဲင်တဝ်းတဲင် Update တိုက်ရိုက်နွောင်ꩻ"
+    )
+    val autoUpdateDownloadShort = BilingualText("ဒေါင်းလုဒ် & Update", "ဒေါင်းလုဒ် & Update")
+    val autoUpdateDetailsShort = BilingualText("အသေးစိတ်", "အချက်အလက်")
+    val updateCheckErrorLabel = BilingualText(
+        myanmar = "အင်တာနက်ချိတ်ဆက်မှု မရရှိသေးပါ (သို့မဟုတ်) GitHub မှ စစ်ဆေး၍ မရသေးပါ။",
+        pao = "အင်တာနက်ချိတ်ꩻတလꩻတဝ်းဒွိုန်း မွေးတဝ်းလဲ့ စဲစ်ဆေꩻကို GitHub တလꩻတဝ်းဒွိုန်း။"
+    )
+    val downloadApkLabel = BilingualText("APK အသစ် ဒေါင်းလုဒ်ဆွဲရန်", "ဒေါင်းလုဒ် APK တသာ")
+    val checkAgainLabel = BilingualText("ထပ်မံစစ်ဆေးရန်", "စဲစ်ဆေꩻယင်း")
+    val openReleasesLabel = BilingualText("GitHub Releases တွင်ကြည့်ရန်", "ထွားကို GitHub Releases")
     val openFacebookUpdatesLabel = BilingualText("Facebook Page ကြည့်ရန်", "ထွားကို Facebook")
 
     fun themeLabel(mode: ThemeMode): BilingualText = when (mode) {

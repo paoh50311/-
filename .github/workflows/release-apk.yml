@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v1.0.0)"
+        description: "Release tag (e.g. v1.0.1)"
         required: true
-        default: "v1.0.0"
+        default: "v1.0.1"
   push:
     tags:
       - "v*"
@@ -57,7 +57,14 @@ jobs:
       - name: Build Android APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          TAG="${TAG:-v1.0.1}"
+          VER_NAME="${TAG#v}"
+          VER_NAME="${VER_NAME#V}"
+          VER_CODE=$((10 + GITHUB_RUN_NUMBER))
+          ./gradlew :app:assembleDebug --no-daemon \
+            -PappVersionCode="$VER_CODE" \
+            -PappVersionName="$VER_NAME"
 
       - name: Prepare APK artifact
         run: cp app/build/outputs/apk/debug/app-debug.apk SoftwareBook-android.apk
@@ -73,11 +80,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          TAG="${TAG:-v1.0.0}"
+          TAG="${TAG:-v1.0.1}"
+          NOTES="ဆော့ဝဲစာအုပ် $TAG — အဟောင်းဖျက်စရာမလိုဘဲ တိုက်ရိုက် Install (Update) တင်နိုင်ပါသည်။"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" SoftwareBook-android.apk --clobber
           else
             gh release create "$TAG" SoftwareBook-android.apk \
               --title "ဆော့ဝဲစာအုပ် $TAG" \
-              --notes "Android APK build ($TAG)"
+              --notes "$NOTES"
           fi

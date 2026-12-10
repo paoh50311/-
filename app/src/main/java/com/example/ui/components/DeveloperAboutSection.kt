@@ -21,12 +21,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,12 +57,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
+import com.example.data.AppUpdateChecker
 import com.example.data.BookUiStrings
+import com.example.data.UpdateCheckResult
 import com.example.model.LanguageMode
 
 @Composable
 fun DeveloperAboutCard(
     languageMode: LanguageMode,
+    updateState: UpdateCheckResult = UpdateCheckResult.UpToDate(
+        currentVersion = BuildConfig.VERSION_NAME,
+        latestVersion = BuildConfig.VERSION_NAME,
+        releasePageUrl = AppUpdateChecker.RELEASES_PAGE_URL
+    ),
+    onRefreshUpdate: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -192,6 +203,8 @@ fun DeveloperAboutCard(
             if (showUpdateDialog) {
                 AppUpdateDialog(
                     languageMode = languageMode,
+                    updateState = updateState,
+                    onRefreshUpdate = onRefreshUpdate,
                     onDismiss = { showUpdateDialog = false }
                 )
             }
@@ -229,7 +242,12 @@ fun DeveloperAboutCard(
                 }
 
                 OutlinedButton(
-                    onClick = { showUpdateDialog = true },
+                    onClick = {
+                        if (updateState !is UpdateCheckResult.Checking) {
+                            onRefreshUpdate()
+                        }
+                        showUpdateDialog = true
+                    },
                     modifier = Modifier
                         .weight(1f)
                         .testTag("about_update_button")
@@ -241,7 +259,11 @@ fun DeveloperAboutCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Update",
+                        text = if (updateState is UpdateCheckResult.UpdateAvailable) {
+                            "v${updateState.latestVersion}"
+                        } else {
+                            "Update"
+                        },
                         maxLines = 1
                     )
                 }
@@ -251,26 +273,162 @@ fun DeveloperAboutCard(
 }
 
 @Composable
+fun AutoUpdateBannerCard(
+    update: UpdateCheckResult.UpdateAvailable,
+    languageMode: LanguageMode,
+    onOpenDetails: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+
+    ElevatedCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("auto_update_banner"),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer
+        ),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.primary
+                ) {
+                    Icon(
+                        imageVector = AppIcons.SystemUpdate,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier
+                            .padding(8.dp)
+                            .size(20.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "${
+                            if (languageMode == LanguageMode.PAO) {
+                                BookUiStrings.autoUpdateBannerTitle.pao
+                            } else {
+                                BookUiStrings.autoUpdateBannerTitle.myanmar
+                            }
+                        } (v${update.latestVersion})",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "v${BuildConfig.VERSION_NAME} → v${update.latestVersion} • ${
+                            if (languageMode == LanguageMode.PAO) {
+                                BookUiStrings.updateInPlaceHint.pao
+                            } else {
+                                BookUiStrings.updateInPlaceHint.myanmar
+                            }
+                        }",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+                    )
+                }
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.testTag("auto_update_dismiss_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = "Dismiss update",
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = {
+                        openExternalDownloadUrl(
+                            context = context,
+                            url = update.apkDownloadUrl ?: update.releasePageUrl,
+                            clipboard = clipboard,
+                            languageMode = languageMode
+                        )
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("auto_update_download_button")
+                ) {
+                    Text(
+                        text = if (languageMode == LanguageMode.PAO) {
+                            BookUiStrings.autoUpdateDownloadShort.pao
+                        } else {
+                            BookUiStrings.autoUpdateDownloadShort.myanmar
+                        },
+                        maxLines = 1
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onOpenDetails,
+                    modifier = Modifier.testTag("auto_update_details_button")
+                ) {
+                    Text(
+                        text = if (languageMode == LanguageMode.PAO) {
+                            BookUiStrings.autoUpdateDetailsShort.pao
+                        } else {
+                            BookUiStrings.autoUpdateDetailsShort.myanmar
+                        },
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun openExternalDownloadUrl(
+    context: Context,
+    url: String,
+    clipboard: androidx.compose.ui.platform.ClipboardManager,
+    languageMode: LanguageMode
+) {
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }.onFailure {
+        clipboard.setText(AnnotatedString(url))
+        Toast.makeText(
+            context,
+            if (languageMode == LanguageMode.PAO) BookUiStrings.copied.pao else BookUiStrings.copied.myanmar,
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+}
+
+@Composable
 fun AppUpdateDialog(
     languageMode: LanguageMode,
+    updateState: UpdateCheckResult,
+    onRefreshUpdate: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
 
-    fun openPlayStore() {
-        val pkg = context.packageName
-        val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
-        val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))
-        runCatching {
-            context.startActivity(marketIntent)
-        }.onFailure {
-            runCatching { context.startActivity(webIntent) }
+    LaunchedEffect(Unit) {
+        if (updateState is UpdateCheckResult.Error) {
+            onRefreshUpdate()
         }
-    }
-
-    fun openFacebookPage() {
-        val fbIntent = Intent(Intent.ACTION_VIEW, Uri.parse(BookUiStrings.contactFacebookUrl))
-        runCatching { context.startActivity(fbIntent) }
     }
 
     AlertDialog(
@@ -296,41 +454,172 @@ fun AppUpdateDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
+                        text = "Current: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(10.dp)
                     )
                 }
-                BilingualTextBlock(
-                    text = BookUiStrings.updateReleaseNotes,
-                    languageMode = languageMode,
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Button(
-                    onClick = { openPlayStore() },
+
+                when (val result = updateState) {
+                    UpdateCheckResult.Checking -> {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                strokeWidth = 2.5.dp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            BilingualTextBlock(
+                                text = BookUiStrings.updateCheckingLabel,
+                                languageMode = languageMode,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+
+                    is UpdateCheckResult.UpdateAvailable -> {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "New Version: v${result.latestVersion}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                BilingualTextBlock(
+                                    text = BookUiStrings.updateAvailableLabel,
+                                    languageMode = languageMode,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                if (result.releaseNotes.isNotBlank()) {
+                                    Text(
+                                        text = result.releaseNotes,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+
+                        Button(
+                            onClick = {
+                                openExternalDownloadUrl(
+                                    context = context,
+                                    url = result.apkDownloadUrl ?: result.releasePageUrl,
+                                    clipboard = clipboard,
+                                    languageMode = languageMode
+                                )
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("update_download_apk_button")
+                        ) {
+                            Text(
+                                text = if (languageMode == LanguageMode.PAO) {
+                                    BookUiStrings.downloadApkLabel.pao
+                                } else {
+                                    BookUiStrings.downloadApkLabel.myanmar
+                                }
+                            )
+                        }
+                    }
+
+                    is UpdateCheckResult.UpToDate -> {
+                        BilingualTextBlock(
+                            text = BookUiStrings.updateUpToDateLabel,
+                            languageMode = languageMode,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    is UpdateCheckResult.Error -> {
+                        BilingualTextBlock(
+                            text = BookUiStrings.updateCheckErrorLabel,
+                            languageMode = languageMode,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                OutlinedButton(
+                    onClick = onRefreshUpdate,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("update_open_playstore_button")
+                        .testTag("update_check_again_button")
                 ) {
                     Text(
                         text = if (languageMode == LanguageMode.PAO) {
-                            BookUiStrings.openPlayStoreLabel.pao
+                            BookUiStrings.checkAgainLabel.pao
                         } else {
-                            BookUiStrings.openPlayStoreLabel.myanmar
+                            BookUiStrings.checkAgainLabel.myanmar
                         }
                     )
                 }
+
+                Button(
+                    onClick = {
+                        val url = when (val r = updateState) {
+                            is UpdateCheckResult.UpdateAvailable -> r.releasePageUrl
+                            is UpdateCheckResult.UpToDate -> r.releasePageUrl
+                            is UpdateCheckResult.Error -> r.releasePageUrl
+                            UpdateCheckResult.Checking -> AppUpdateChecker.RELEASES_PAGE_URL
+                        }
+                        openExternalDownloadUrl(
+                            context = context,
+                            url = url,
+                            clipboard = clipboard,
+                            languageMode = languageMode
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("update_open_releases_button")
+                ) {
+                    Text(
+                        text = if (languageMode == LanguageMode.PAO) {
+                            BookUiStrings.openReleasesLabel.pao
+                        } else {
+                            BookUiStrings.openReleasesLabel.myanmar
+                        }
+                    )
+                }
+
                 OutlinedButton(
-                    onClick = { openFacebookPage() },
+                    onClick = {
+                        openExternalDownloadUrl(
+                            context = context,
+                            url = BookUiStrings.contactFacebookUrl,
+                            clipboard = clipboard,
+                            languageMode = languageMode
+                        )
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("update_open_facebook_button")
@@ -443,6 +732,8 @@ private fun ContactActionRow(
 @Composable
 fun DeveloperAboutDialog(
     languageMode: LanguageMode,
+    updateState: UpdateCheckResult,
+    onRefreshUpdate: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -460,7 +751,11 @@ fun DeveloperAboutDialog(
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState())
             ) {
-                DeveloperAboutCard(languageMode = languageMode)
+                DeveloperAboutCard(
+                    languageMode = languageMode,
+                    updateState = updateState,
+                    onRefreshUpdate = onRefreshUpdate
+                )
             }
         },
         confirmButton = {

@@ -1,10 +1,13 @@
 package com.example.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val CharcoalGreenColorScheme = darkColorScheme(
@@ -39,6 +42,38 @@ private val CharcoalGreenColorScheme = darkColorScheme(
     onErrorContainer = TerminalOnErrorContainer
 )
 
+private val LightGreenColorScheme = lightColorScheme(
+    primary = LightGreenPrimary,
+    onPrimary = LightGreenOnPrimary,
+    primaryContainer = LightGreenContainer,
+    onPrimaryContainer = LightOnGreenContainer,
+    secondary = LightSecondaryGreen,
+    onSecondary = Color.White,
+    secondaryContainer = LightSecondaryContainer,
+    onSecondaryContainer = LightOnSecondaryContainer,
+    tertiary = LightTertiaryTeal,
+    onTertiary = Color.White,
+    tertiaryContainer = LightTertiaryContainer,
+    onTertiaryContainer = LightOnTertiaryContainer,
+    background = LightStoneBg,
+    onBackground = LightInkText,
+    surface = LightCardSurface,
+    onSurface = LightInkText,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightMutedText,
+    surfaceContainerLowest = LightCardSurface,
+    surfaceContainerLow = LightSurfaceLow,
+    surfaceContainer = LightSurfaceContainer,
+    surfaceContainerHigh = LightSurfaceHigh,
+    surfaceContainerHighest = LightSurfaceVariant,
+    outline = LightOutline,
+    outlineVariant = LightOutlineVariant,
+    error = LightError,
+    onError = Color.White,
+    errorContainer = LightErrorContainer,
+    onErrorContainer = LightOnErrorContainer
+)
+
 val AppShapes = Shapes(
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(16.dp),
@@ -48,12 +83,14 @@ val AppShapes = Shapes(
 
 @Composable
 fun CodeBookTheme(
-    darkTheme: Boolean = true,
+    darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    val colorScheme = if (darkTheme) CharcoalGreenColorScheme else LightGreenColorScheme
+
     MaterialTheme(
-        colorScheme = CharcoalGreenColorScheme,
+        colorScheme = colorScheme,
         typography = AppTypography,
         shapes = AppShapes,
         content = content

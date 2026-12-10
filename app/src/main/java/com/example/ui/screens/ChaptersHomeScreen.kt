@@ -59,6 +59,7 @@ import com.example.model.ChapterCategory
 import com.example.model.LanguageMode
 import com.example.ui.BookUiState
 import com.example.ui.components.AppIcons
+import com.example.ui.components.AutoUpdateBannerCard
 import com.example.ui.components.ChapterListItemCard
 import com.example.ui.components.LanguageToggleBar
 import kotlin.math.roundToInt
@@ -72,6 +73,8 @@ fun ChaptersHomeScreen(
     onChapterClick: (String) -> Unit,
     onBookmarkToggle: (String) -> Unit,
     onOpenApiTutorial: () -> Unit,
+    onOpenUpdateDetails: () -> Unit,
+    onDismissUpdateBanner: () -> Unit,
     onOpenMenu: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -128,6 +131,18 @@ fun ChaptersHomeScreen(
                     LanguageToggleBar(
                         selectedMode = langMode,
                         onModeSelected = onLanguageChange
+                    )
+                }
+            }
+
+            val availableUpdate = uiState.availableUpdate
+            if (availableUpdate != null && !uiState.isUpdateBannerDismissed) {
+                item(span = { GridItemSpan(columns) }) {
+                    AutoUpdateBannerCard(
+                        update = availableUpdate,
+                        languageMode = langMode,
+                        onOpenDetails = onOpenUpdateDetails,
+                        onDismiss = onDismissUpdateBanner
                     )
                 }
             }
@@ -391,7 +406,7 @@ private fun HeroBookBanner(
                             else -> BookUiStrings.heroTitle.myanmar
                         },
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = Color(0xFFF1F1EE),
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -401,7 +416,7 @@ private fun HeroBookBanner(
                             LanguageMode.BILINGUAL -> "${BookUiStrings.heroSubtitle.myanmar}\n${BookUiStrings.heroSubtitle.pao}"
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = Color(0xFFD2D3CE),
                         maxLines = 3
                     )
                 }

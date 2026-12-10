@@ -19,8 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +28,6 @@ import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -49,6 +46,7 @@ fun AppMenuDrawerSheet(
     languageMode: LanguageMode,
     themeMode: ThemeMode,
     bookmarkCount: Int,
+    availableUpdateVersion: String? = null,
     onNavigateRoute: (String) -> Unit,
     onLanguageChange: (LanguageMode) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
@@ -223,45 +221,13 @@ fun AppMenuDrawerSheet(
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    listOf(
-                        ThemeMode.SYSTEM to AppIcons.SettingsBrightness,
-                        ThemeMode.LIGHT to AppIcons.LightMode,
-                        ThemeMode.DARK to AppIcons.DarkMode
-                    ).forEach { (mode, icon) ->
-                        val selected = themeMode == mode
-                        val label = BookUiStrings.themeLabel(mode)
-                        FilterChip(
-                            selected = selected,
-                            onClick = { onThemeModeChange(mode) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("drawer_theme_${mode.name.lowercase()}"),
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            },
-                            label = {
-                                Text(
-                                    text = if (languageMode == LanguageMode.PAO) label.pao else label.myanmar,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        )
-                    }
-                }
+                ThemeModeToggleBar(
+                    selectedMode = themeMode,
+                    languageMode = languageMode,
+                    onModeSelected = onThemeModeChange,
+                    tagPrefix = "drawer_theme",
+                    compact = true
+                )
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp, horizontal = 16.dp))
@@ -308,7 +274,21 @@ fun AppMenuDrawerSheet(
                 },
                 selected = false,
                 badge = {
-                    Text("v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall)
+                    if (availableUpdateVersion != null) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.primary
+                        ) {
+                            Text(
+                                text = "New v$availableUpdateVersion",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    } else {
+                        Text("v${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelSmall)
+                    }
                 },
                 onClick = {
                     onCloseDrawer()

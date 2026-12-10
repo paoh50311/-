@@ -27,8 +27,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.data.BookUiStrings
+import com.example.data.UpdateCheckResult
 import com.example.model.LanguageMode
 import com.example.model.ThemeMode
 import com.example.ui.BookUiState
@@ -58,6 +57,7 @@ import com.example.ui.components.AppUpdateDialog
 import com.example.ui.components.BilingualTextBlock
 import com.example.ui.components.DeveloperAboutCard
 import com.example.ui.components.LanguageToggleBar
+import com.example.ui.components.ThemeModeToggleBar
 import com.example.ui.theme.CategoryApkColor
 import kotlin.math.roundToInt
 
@@ -67,6 +67,7 @@ fun QuizAndSettingsScreen(
     onLanguageChange: (LanguageMode) -> Unit,
     onFontScaleChange: (Float) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onRefreshUpdate: () -> Unit,
     onSelectQuizAnswer: (String, Int) -> Unit,
     onResetQuiz: () -> Unit,
     onOpenMenu: () -> Unit,
@@ -78,6 +79,8 @@ fun QuizAndSettingsScreen(
     if (showUpdateDialog) {
         AppUpdateDialog(
             languageMode = langMode,
+            updateState = uiState.updateState,
+            onRefreshUpdate = onRefreshUpdate,
             onDismiss = { showUpdateDialog = false }
         )
     }
@@ -176,46 +179,13 @@ fun QuizAndSettingsScreen(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                listOf(
-                                    Triple(ThemeMode.SYSTEM, AppIcons.SettingsBrightness, "System"),
-                                    Triple(ThemeMode.LIGHT, AppIcons.LightMode, "Light"),
-                                    Triple(ThemeMode.DARK, AppIcons.DarkMode, "Dark")
-                                ).forEach { (mode, icon, _) ->
-                                    val selected = uiState.prefs.themeMode == mode
-                                    val label = BookUiStrings.themeLabel(mode)
-                                    FilterChip(
-                                        selected = selected,
-                                        onClick = { onThemeModeChange(mode) },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .testTag("theme_chip_${mode.name.lowercase()}"),
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = icon,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        },
-                                        label = {
-                                            Text(
-                                                text = if (langMode == LanguageMode.PAO) label.pao else label.myanmar,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                maxLines = 1
-                                            )
-                                        },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
-                                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    )
-                                }
-                            }
+                            ThemeModeToggleBar(
+                                selectedMode = uiState.prefs.themeMode,
+                                languageMode = langMode,
+                                onModeSelected = onThemeModeChange,
+                                tagPrefix = "theme_chip",
+                                compact = false
+                            )
                         }
 
                         HorizontalDivider()
@@ -225,6 +195,7 @@ fun QuizAndSettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            val avail = uiState.availableUpdate
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (langMode == LanguageMode.PAO) {
@@ -236,13 +207,22 @@ fun QuizAndSettingsScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
+                                    text = if (avail != null) {
+                                        "v${BuildConfig.VERSION_NAME} → New v${avail.latestVersion}"
+                                    } else {
+                                        "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (avail != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Button(
-                                onClick = { showUpdateDialog = true },
+                                onClick = {
+                                    if (uiState.updateState !is UpdateCheckResult.Checking) {
+                                        onRefreshUpdate()
+                                    }
+                                    showUpdateDialog = true
+                                },
                                 modifier = Modifier.testTag("settings_update_button")
                             ) {
                                 Icon(
@@ -251,7 +231,7 @@ fun QuizAndSettingsScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Update")
+                                Text(if (avail != null) "v${avail.latestVersion}" else "Update")
                             }
                         }
                     }
@@ -272,7 +252,11 @@ fun QuizAndSettingsScreen(
             }
 
             item {
-                DeveloperAboutCard(languageMode = langMode)
+                DeveloperAboutCard(
+                    languageMode = langMode,
+                    updateState = uiState.updateState,
+                    onRefreshUpdate = onRefreshUpdate
+                )
             }
 
             item {

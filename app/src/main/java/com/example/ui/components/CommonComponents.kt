@@ -42,6 +42,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -57,6 +61,7 @@ import com.example.model.Chapter
 import com.example.model.ChapterCategory
 import com.example.model.Difficulty
 import com.example.model.LanguageMode
+import com.example.model.ThemeMode
 import com.example.ui.theme.CategoryApiKeyColor
 import com.example.ui.theme.CategoryApkColor
 import com.example.ui.theme.CategoryCodingColor
@@ -110,6 +115,101 @@ fun LanguageToggleBar(
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ThemeModeToggleBar(
+    selectedMode: ThemeMode,
+    languageMode: LanguageMode,
+    onModeSelected: (ThemeMode) -> Unit,
+    tagPrefix: String,
+    compact: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            listOf(
+                ThemeMode.SYSTEM to AppIcons.SettingsBrightness,
+                ThemeMode.LIGHT to AppIcons.LightMode,
+                ThemeMode.DARK to AppIcons.DarkMode
+            ).forEach { (mode, icon) ->
+                val isSelected = selectedMode == mode
+                val label = BookUiStrings.themeLabel(mode)
+                val labelText = if (languageMode == LanguageMode.PAO) label.pao else label.myanmar
+                val bgColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+                val fgColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(bgColor)
+                        .semantics {
+                            role = Role.Tab
+                            selected = isSelected
+                        }
+                        .clickable { onModeSelected(mode) }
+                        .minimumInteractiveComponentSize()
+                        .padding(horizontal = if (compact) 4.dp else 8.dp, vertical = 8.dp)
+                        .testTag("${tagPrefix}_${mode.name.lowercase()}"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (compact) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = labelText,
+                                tint = fgColor,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = labelText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = fgColor,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = labelText,
+                                tint = fgColor,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = labelText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = fgColor,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
             }
         }

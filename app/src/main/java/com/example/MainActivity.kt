@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +51,7 @@ import com.example.data.BookPreferencesRepository
 import com.example.data.BookUiStrings
 import com.example.model.BilingualText
 import com.example.model.LanguageMode
+import com.example.model.ThemeMode
 import com.example.ui.BookViewModel
 import com.example.ui.components.AppIcons
 import com.example.ui.components.AppMenuDrawerSheet
@@ -89,11 +92,38 @@ class MainActivity : ComponentActivity() {
                 factory = BookViewModel.provideFactory(prefsRepository)
             )
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val isDarkTheme = when (uiState.prefs.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
 
-            CodeBookTheme(darkTheme = true) {
+            DisposableEffect(isDarkTheme) {
+                if (isDarkTheme) {
+                    enableEdgeToEdge(
+                        statusBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#232422")),
+                        navigationBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#232422"))
+                    )
+                } else {
+                    enableEdgeToEdge(
+                        statusBarStyle = SystemBarStyle.light(
+                            AndroidColor.parseColor("#F4F5F2"),
+                            AndroidColor.parseColor("#232422")
+                        ),
+                        navigationBarStyle = SystemBarStyle.light(
+                            AndroidColor.WHITE,
+                            AndroidColor.parseColor("#232422")
+                        )
+                    )
+                }
+                onDispose {}
+            }
+
+            CodeBookTheme(darkTheme = isDarkTheme) {
                 SoftwareBookApp(
                     viewModel = viewModel,
-                    uiState = uiState
+                    uiState = uiState,
+                    isDarkTheme = isDarkTheme
                 )
             }
         }
@@ -103,7 +133,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun SoftwareBookApp(
     viewModel: BookViewModel,
-    uiState: com.example.ui.BookUiState
+    uiState: com.example.ui.BookUiState,
+    isDarkTheme: Boolean
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -126,6 +157,8 @@ private fun SoftwareBookApp(
     if (showAboutDialog) {
         DeveloperAboutDialog(
             languageMode = langMode,
+            updateState = uiState.updateState,
+            onRefreshUpdate = { viewModel.checkForUpdates(userInitiated = true) },
             onDismiss = { showAboutDialog = false }
         )
     }
@@ -133,6 +166,8 @@ private fun SoftwareBookApp(
     if (showUpdateDialog) {
         AppUpdateDialog(
             languageMode = langMode,
+            updateState = uiState.updateState,
+            onRefreshUpdate = { viewModel.checkForUpdates(userInitiated = true) },
             onDismiss = { showUpdateDialog = false }
         )
     }
@@ -146,6 +181,7 @@ private fun SoftwareBookApp(
                 languageMode = langMode,
                 themeMode = uiState.prefs.themeMode,
                 bookmarkCount = uiState.prefs.bookmarkedIds.size,
+                availableUpdateVersion = uiState.availableUpdate?.latestVersion,
                 onNavigateRoute = { route ->
                     navController.navigate(route) {
                         popUpTo(ROUTE_HOME) { saveState = true }
@@ -156,12 +192,19 @@ private fun SoftwareBookApp(
                 onLanguageChange = viewModel::setLanguageMode,
                 onThemeModeChange = viewModel::setThemeMode,
                 onOpenAbout = { showAboutDialog = true },
-                onOpenUpdate = { showUpdateDialog = true },
+                onOpenUpdate = {
+                    viewModel.checkForUpdates(userInitiated = true)
+                    showUpdateDialog = true
+                },
                 onCloseDrawer = { scope.launch { drawerState.close() } }
             )
         }
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag(if (isDarkTheme) "theme_surface_dark" else "theme_surface_light")
+        ) {
             val useNavRail = maxWidth >= 680.dp
 
             Scaffold(
@@ -268,6 +311,8 @@ private fun SoftwareBookApp(
                                     restoreState = true
                                 }
                             },
+                            onOpenUpdateDetails = { showUpdateDialog = true },
+                            onDismissUpdateBanner = viewModel::dismissUpdateBanner,
                             onOpenMenu = { scope.launch { drawerState.open() } }
                         )
                     }
@@ -300,6 +345,7 @@ private fun SoftwareBookApp(
                             onLanguageChange = viewModel::setLanguageMode,
                             onFontScaleChange = viewModel::setFontScale,
                             onThemeModeChange = viewModel::setThemeMode,
+                            onRefreshUpdate = { viewModel.checkForUpdates(userInitiated = true) },
                             onSelectQuizAnswer = viewModel::selectQuizAnswer,
                             onResetQuiz = viewModel::resetQuiz,
                             onOpenMenu = { scope.launch { drawerState.open() } }
