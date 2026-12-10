@@ -47,6 +47,7 @@ fun AppMenuDrawerSheet(
     themeMode: ThemeMode,
     bookmarkCount: Int,
     availableUpdateVersion: String? = null,
+    availableUpdateApkUrl: String? = null,
     onNavigateRoute: (String) -> Unit,
     onLanguageChange: (LanguageMode) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
@@ -242,7 +243,10 @@ fun AppMenuDrawerSheet(
                     sharePlainText(
                         context = context,
                         subject = BookUiStrings.appTitle.forMode(languageMode),
-                        body = BookUiStrings.shareAppMessage(languageMode)
+                        body = BookUiStrings.shareAppMessage(
+                            languageMode,
+                            availableUpdateApkUrl ?: BookUiStrings.apkDirectDownloadUrl
+                        )
                     )
                 },
                 icon = { Icon(Icons.Filled.Share, contentDescription = null) },

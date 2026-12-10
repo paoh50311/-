@@ -182,6 +182,7 @@ private fun SoftwareBookApp(
                 themeMode = uiState.prefs.themeMode,
                 bookmarkCount = uiState.prefs.bookmarkedIds.size,
                 availableUpdateVersion = uiState.availableUpdate?.latestVersion,
+                availableUpdateApkUrl = uiState.availableUpdate?.apkDownloadUrl,
                 onNavigateRoute = { route ->
                     navController.navigate(route) {
                         popUpTo(ROUTE_HOME) { saveState = true }

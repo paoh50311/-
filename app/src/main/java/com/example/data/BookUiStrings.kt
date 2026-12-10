@@ -182,10 +182,37 @@ object BookUiStrings {
         ThemeMode.DARK -> themeDark
     }
 
-    fun shareAppMessage(mode: LanguageMode): String = when (mode) {
-        LanguageMode.PAO -> "${appTitle.pao} — ${appSubtitle.pao}\n\n${developerRole.pao}: $developerName\nEmail: $contactEmail\nFacebook: $contactFacebookUrl"
-        LanguageMode.MYANMAR -> "${appTitle.myanmar} — ${appSubtitle.myanmar}\n\n${developerRole.myanmar}: $developerName\nEmail: $contactEmail\nFacebook: $contactFacebookUrl"
-        LanguageMode.BILINGUAL -> "${appTitle.myanmar} (${appTitle.pao})\n${appSubtitle.myanmar}\n${appSubtitle.pao}\n\n$developerName\nEmail: $contactEmail\nFacebook: $contactFacebookUrl"
+    const val apkReleasesUrl = "https://github.com/paoh50311/-/releases"
+    const val apkDirectDownloadUrl =
+        "https://github.com/paoh50311/-/releases/latest/download/SoftwareBook-android.apk"
+    val openApkLinkLabel = BilingualText("APK ဒေါင်းလုဒ်လင့်", "လင့်ဒေါင်းလုဒ် APK")
+
+    fun shareAppMessage(
+        mode: LanguageMode,
+        downloadUrl: String = apkDirectDownloadUrl
+    ): String = when (mode) {
+        LanguageMode.PAO ->
+            "${appTitle.pao} — ${appSubtitle.pao}\n\n" +
+                "Download APK: $downloadUrl\n" +
+                "GitHub Releases: $apkReleasesUrl\n\n" +
+                "${developerRole.pao}: $developerName\n" +
+                "Email: $contactEmail\n" +
+                "Facebook: $contactFacebookUrl"
+        LanguageMode.MYANMAR ->
+            "${appTitle.myanmar} — ${appSubtitle.myanmar}\n\n" +
+                "APK ဒေါင်းလုဒ်လင့်: $downloadUrl\n" +
+                "GitHub Releases: $apkReleasesUrl\n\n" +
+                "${developerRole.myanmar}: $developerName\n" +
+                "Email: $contactEmail\n" +
+                "Facebook: $contactFacebookUrl"
+        LanguageMode.BILINGUAL ->
+            "${appTitle.myanmar} (${appTitle.pao})\n" +
+                "${appSubtitle.myanmar}\n${appSubtitle.pao}\n\n" +
+                "Download APK: $downloadUrl\n" +
+                "GitHub Releases: $apkReleasesUrl\n\n" +
+                "$developerName\n" +
+                "Email: $contactEmail\n" +
+                "Facebook: $contactFacebookUrl"
     }
 
     fun modeDisplayName(mode: LanguageMode): String = when (mode) {

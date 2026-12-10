@@ -15,7 +15,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.data.AppUpdateChecker
 import com.example.data.BookContentRepository
 import com.example.data.BookPreferencesRepository
+import com.example.data.BookUiStrings
 import com.example.data.UpdateCheckResult
+import com.example.model.LanguageMode
 import com.example.model.ThemeMode
 import com.example.ui.BookViewModel
 import kotlinx.coroutines.launch
@@ -75,6 +77,7 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("drawer_about_button").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("developer_about_card").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("contact_apk_link_row").assertIsDisplayed()
         composeTestRule.onNodeWithTag("about_dialog_close_button").performClick()
         composeTestRule.waitForIdle()
 
@@ -266,5 +269,15 @@ class ExampleRobolectricTest {
         }
         assertTrue(vm.uiState.value.isUpdateBannerDismissed)
         collectJob.cancel()
+    }
+
+    @Test
+    fun `share app message includes apk download and releases links`() {
+        LanguageMode.entries.forEach { mode ->
+            val msg = BookUiStrings.shareAppMessage(mode)
+            assertTrue(msg.contains(BookUiStrings.apkDirectDownloadUrl))
+            assertTrue(msg.contains(BookUiStrings.apkReleasesUrl))
+            assertTrue(msg.contains(BookUiStrings.contactFacebookUrl))
+        }
     }
 }

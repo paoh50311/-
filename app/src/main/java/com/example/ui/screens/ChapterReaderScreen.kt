@@ -133,7 +133,7 @@ fun ChapterReaderScreen(
                         onClick = {
                             val title = chapter.title.forMode(languageMode)
                             val summary = chapter.summary.forMode(languageMode)
-                            val body = "${BookUiStrings.appTitle.forMode(languageMode)}\n\n$title\n$summary\n\nBy ${BookUiStrings.developerName}"
+                            val body = "${BookUiStrings.appTitle.forMode(languageMode)}\n\n$title\n$summary\n\nDownload APK: ${BookUiStrings.apkDirectDownloadUrl}\nBy ${BookUiStrings.developerName}"
                             sharePlainText(
                                 context = context,
                                 subject = title,

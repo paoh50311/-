@@ -183,6 +183,9 @@ fun DeveloperAboutCard(
                 }
             )
 
+            val shareApkUrl = (updateState as? UpdateCheckResult.UpdateAvailable)?.apkDownloadUrl
+                ?: BookUiStrings.apkDirectDownloadUrl
+
             ContactActionRow(
                 icon = AppIcons.Public,
                 label = if (languageMode == LanguageMode.PAO) BookUiStrings.openFacebookLabel.pao else BookUiStrings.openFacebookLabel.myanmar,
@@ -191,6 +194,22 @@ fun DeveloperAboutCard(
                 onOpen = { openExternalUrl(BookUiStrings.contactFacebookUrl, isEmail = false) },
                 onCopy = {
                     clipboard.setText(AnnotatedString(BookUiStrings.contactFacebookUrl))
+                    Toast.makeText(
+                        context,
+                        if (languageMode == LanguageMode.PAO) BookUiStrings.copied.pao else BookUiStrings.copied.myanmar,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            )
+
+            ContactActionRow(
+                icon = AppIcons.SystemUpdate,
+                label = if (languageMode == LanguageMode.PAO) BookUiStrings.openApkLinkLabel.pao else BookUiStrings.openApkLinkLabel.myanmar,
+                value = shareApkUrl,
+                testTag = "contact_apk_link_row",
+                onOpen = { openExternalUrl(shareApkUrl, isEmail = false) },
+                onCopy = {
+                    clipboard.setText(AnnotatedString(shareApkUrl))
                     Toast.makeText(
                         context,
                         if (languageMode == LanguageMode.PAO) BookUiStrings.copied.pao else BookUiStrings.copied.myanmar,
@@ -218,7 +237,7 @@ fun DeveloperAboutCard(
                         sharePlainText(
                             context = context,
                             subject = BookUiStrings.appTitle.forMode(languageMode),
-                            body = BookUiStrings.shareAppMessage(languageMode)
+                            body = BookUiStrings.shareAppMessage(languageMode, shareApkUrl)
                         )
                     },
                     modifier = Modifier
