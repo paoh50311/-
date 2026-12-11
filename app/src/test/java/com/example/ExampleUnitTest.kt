@@ -13,7 +13,7 @@ class ExampleUnitTest {
     @Test
     fun all_chapters_contain_both_myanmar_and_pao_content() {
         val chapters = BookContentRepository.allChapters
-        assertEquals(14, chapters.size)
+        assertEquals(15, chapters.size)
         chapters.forEach { chapter ->
             assertTrue(chapter.title.myanmar.isNotBlank())
             assertTrue(chapter.title.pao.isNotBlank())

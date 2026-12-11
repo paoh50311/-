@@ -47,7 +47,7 @@ class ExampleRobolectricTest {
     @Test
     fun `all chapters contain both myanmar and pao text`() {
         val chapters = BookContentRepository.allChapters
-        assertEquals(14, chapters.size)
+        assertEquals(15, chapters.size)
         chapters.forEach { chapter ->
             assertTrue(chapter.title.myanmar.isNotBlank())
             assertTrue(chapter.title.pao.isNotBlank())

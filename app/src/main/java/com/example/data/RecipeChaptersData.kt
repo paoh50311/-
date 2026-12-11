@@ -139,6 +139,68 @@ class UserPrefsRepository(private val context: Context) {
 }"""
                 )
             )
+        ),
+        Chapter(
+            id = "ch15_ios_and_cross_platform",
+            number = 15,
+            category = ChapterCategory.RECIPES,
+            difficulty = Difficulty.INTERMEDIATE,
+            readMinutes = 8,
+            title = BilingualText(
+                myanmar = "iOS နှင့် အခြားစနစ်များအတွက် App ဖြန့်ဝေနည်း (PWA & KMP)",
+                pao = "ဖြန့်ဝေႏ App အီႏသုံꩻ iOS တောမ်ႏ စနစ်လင်ဖုံႏ (PWA & KMP)"
+            ),
+            summary = BilingualText(
+                myanmar = "Android APK ကို iOS တွင် မရရှိနိုင်သည့် အကြောင်းရင်း၊ Web PWA အဖြစ် ဖွင့်နည်းနှင့် Compose Multiplatform",
+                pao = "ပွိုးတမုဲင်ꩻ Android APK သုံꩻ iOS တလꩻတဝ်း၊ ဗွောင်နယ်ꩻ Web PWA တောမ်ႏ Compose Multiplatform"
+            ),
+            blocks = listOf(
+                LessonBlock.Paragraph(
+                    heading = BilingualText(
+                        myanmar = "Android APK နှင့် iOS (iPhone) အခြေခံ ကွာခြားချက်",
+                        pao = "အခေႏခံႏကွာႏချာꩻချက် Android APK တောမ်ႏ iOS (iPhone)"
+                    ),
+                    body = BilingualText(
+                        myanmar = "Android ဖုန်းများသည် APK (Android Package) ဖြင့် classes.dex နှင့် ART စနစ်သုံးပြီး အလုပ်လုပ်သည်။ သို့သော် Apple ၏ iOS (iPhone/iPad) သည် .ipa (iOS App Store Package) သာ လက်ခံပြီး macOS နှင့် Xcode ဖြင့်သာ တိုက်ရိုက် Build လုပ်နိုင်သည်။ ထို့ကြောင့် .apk ဖိုင်ကို iPhone ထဲသို့ တိုက်ရိုက် ထည့်သွင်း၍ မရပါ။",
+                        pao = "Android ဖုန်းဖုံႏနဝ်ꩻ သုံꩻ APK (Android Package) တဲင် classes.dex တောမ်ႏ ART စနစ်တွမ်ႏ မာꩻထာꩻမာꩻသွူ။ ကွဲႏတွော့ꩻ Apple iOS (iPhone/iPad) နဝ်ꩻ အွဉ်ႏထွော့လက်ခံႏဒျာႏ .ipa (iOS App Store Package) တဲင် build အီနွောင်ꩻဒျာႏကွို့ꩻ macOS တောမ်ႏ Xcode သွူ။ ကွပ်နဝ်ꩻမꩻ .apk ဖိုင်ယို တိုက်ရိုက်သော့ꩻသွင်ꩻ iPhone ကို တလꩻနွောင်ꩻတဝ်းသွူ။"
+                    )
+                ),
+                LessonBlock.Callout(
+                    title = BilingualText(
+                        myanmar = "iOS သမားများပါ အသုံးပြုနိုင်စေမည့် အကောင်းဆုံး နည်းလမ်း (၂) ခု",
+                        pao = "တဖူꩻနယ်ꩻဟဝ် (၂) ဗာႏ ဖေႏကသုံꩻနွောင်ꩻပါ iOS သား"
+                    ),
+                    message = BilingualText(
+                        myanmar = "၁။ Progressive Web App (PWA) / Web App: ဆော့ဝဲကို Web ပုံစံဖြင့် Host လုပ်ထားပြီး iPhone Safari မှ 'Add to Home Screen' ပြုလုပ်ပါက App ကဲ့သို့ ချက်ချင်း အသုံးပြုနိုင်သည်။\n\n၂။ Kotlin Multiplatform (Compose Multiplatform): Code အများစုကို Android ရော iOS အတွက်ပါ မျှဝေရေးသားပြီး Mac ကွန်ပျူတာပေါ်တွင် iOS App (.ipa) အဖြစ် ထုတ်ယူခြင်း။",
+                        pao = "၁။ Progressive Web App (PWA) / Web App: အွဉ်ႏလောင်း Host နုဲင်း Web ပုံႏစံႏထွူ iPhone Safari ကို 'Add to Home Screen' မဉ်ႏမာꩻနဝ်ꩻ အီႏသုံꩻနွောင်ꩻနုဲင်း App တိုက်ရိုက်သွူ။\n\n၂။ Kotlin Multiplatform (Compose Multiplatform): Code အာတဗာႏ တဲမ်းညီꩻ Android တောမ်ႏ iOS အီႏလꩻထွူ ထေထူႏ iOS App (.ipa) လောင်း Mac စက်သွူ။"
+                    ),
+                    isWarning = false
+                ),
+                LessonBlock.BulletList(
+                    title = BilingualText(
+                        myanmar = "iPhone သုံးစွဲသူများထံ Web App ပေးပို့နည်း အဆင့်ဆင့်",
+                        pao = "အရန်းရန်း ပသာဖေႏ Web App ဖေႏ iPhone သုံꩻသား"
+                    ),
+                    items = listOf(
+                        BilingualText(
+                            myanmar = "၁။ ဤဆော့ဝဲစာအုပ်ကို Web URL (ဥပမာ GitHub Pages သို့မဟုတ် Web Host) ပေါ်သို့ တင်ထားပါ။",
+                            pao = "၁။ အွဉ်ႏလောင်းဆော့ဝဲလိတ်အုပ်ယို Web URL (ဥပမာ GitHub Pages မွေးတဝ်းလဲ့ Web Host) လောင်း။"
+                        ),
+                        BilingualText(
+                            myanmar = "၂။ iPhone သမားများ Safari Browser မှ ထို Web Link ကို ဖွင့်ပါ။",
+                            pao = "၂။ iPhone သုံꩻသားဖုံႏ ဗွောင်သွော့ Web Link နဝ်ꩻကို Safari Browser။"
+                        ),
+                        BilingualText(
+                            myanmar = "၃။ Safari ၏ Share ခလုတ်ကို နှိပ်ပြီး 'Add to Home Screen' (ပင်မမျက်နှာပြင်သို့ ထည့်မည်) ကို ရွေးပါ။",
+                            pao = "၃။ နျꩻသွော့ Safari Share ခလုတ်ထွူ လွိုက် 'Add to Home Screen' (အွဉ်ႏသော့ꩻ ပင်မမျက်နှာပြင်)။"
+                        ),
+                        BilingualText(
+                            myanmar = "၄။ iPhone မျက်နှာပြင်တွင် App Icon လေးအဖြစ် ပေါ်လာပြီး Native App ကဲ့သို့ ဖွင့်ဖတ်နိုင်မည်ဖြစ်သည်။",
+                            pao = "၄။ ပေါ်ႏလွဉ်နုဲင်း App Icon ပေႏလောင်း iPhone စခရင်တဲင် ဗွောင်ဟော်ꩻနွောင်ꩻဒျာႏနုဲင်း Native App သွူ။"
+                        )
+                    )
+                )
+            )
         )
     )
 }
